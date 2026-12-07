@@ -1,0 +1,42 @@
+﻿@model IEnumerable<Biblioteca.Models.Author>
+
+@{
+    ViewData["Title"] = "Autori";
+}
+
+<h1>Autori</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Adaugă autor
+    </a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Prenume</th>
+            <th>Nume</th>
+            <th>Nume complet</th>
+            <th>Acțiuni</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(m => item.FirstName)</td>
+                <td>@Html.DisplayFor(m => item.LastName)</td>
+                <td>@Html.DisplayFor(m => item.FullName)</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.ID">Editare</a> |
+                    <a asp-action="Details"
+                       asp-route-id="@item.ID">Detalii</a> |
+                    <a asp-action="Delete"
+                       asp-route-id="@item.ID">Ștergere</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

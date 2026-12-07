@@ -1,0 +1,98 @@
+﻿@model Biblioteca.Models.Order
+
+@{
+    ViewData["Title"] = "Comandă nouă";
+}
+
+<h1>Comandă nouă</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="mb-3">
+
+                <label asp-for="CustomerID"
+                       class="form-label">
+                    Cititor
+                </label>
+
+                <select asp-for="CustomerID"
+                        class="form-select"
+                        asp-items="ViewBag.CustomerID">
+
+                    <option value="">
+                        Selectează cititorul
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="CustomerID"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="BookID"
+                       class="form-label">
+                    Carte
+                </label>
+
+                <select asp-for="BookID"
+                        class="form-select"
+                        asp-items="ViewBag.BookID">
+
+                    <option value="">
+                        Selectează cartea
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="BookID"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="OrderDate"
+                       class="form-label">
+                    Data comenzii
+                </label>
+
+                <input asp-for="OrderDate"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="OrderDate"
+                      class="text-danger"></span>
+
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Salvează comanda
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Înapoi
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+}

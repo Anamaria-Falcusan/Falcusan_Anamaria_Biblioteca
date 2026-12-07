@@ -1,0 +1,91 @@
+﻿@model Biblioteca.Models.Order
+
+@{
+    ViewData["Title"] = "Editare comandă";
+}
+
+<h1>Editare comandă</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.OrderID">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="OrderID" />
+
+            <div class="mb-3">
+
+                <label asp-for="CustomerID"
+                       class="form-label">
+                    Cititor
+                </label>
+
+                <select asp-for="CustomerID"
+                        class="form-select"
+                        asp-items="ViewBag.CustomerID">
+                </select>
+
+                <span asp-validation-for="CustomerID"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="BookID"
+                       class="form-label">
+                    Carte
+                </label>
+
+                <select asp-for="BookID"
+                        class="form-select"
+                        asp-items="ViewBag.BookID">
+                </select>
+
+                <span asp-validation-for="BookID"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="OrderDate"
+                       class="form-label">
+                    Data comenzii
+                </label>
+
+                <input asp-for="OrderDate"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="OrderDate"
+                      class="text-danger"></span>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Salvează
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Înapoi
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+}
