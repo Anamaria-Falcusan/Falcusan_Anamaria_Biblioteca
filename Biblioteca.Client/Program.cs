@@ -7,17 +7,17 @@ using Grpc.Net.Client;
 
 // Adresa HTTPS a aplicatiei Biblioteca (Properties/launchSettings.json, profilul https).
 // gRPC are nevoie de HTTP/2: folositi adresa https, nu pe cea http.
-const string Address = "https://localhost:7018";
+const string Address = "https://localhost:7022";
 const int ReaderId = 5;         // cititorul folosit la unary și server streaming
 const int TestReaderId = 900;   // cititor de test pentru client streaming (nu strică datele cititorului 5)
 
-using var channel = GrpcChannel.ForAddress(Address);
+using var channel = GrpcChannel.ForAddress(Address, new GrpcChannelOptions { MaxReceiveMessageSize = 64 * 1024 * 1024 });
 var client = new Recommender.RecommenderClient(channel);
 
 while (true)
 {
     Console.WriteLine();
-    Console.WriteLine("1 Unary · 2 Server streaming · 3 Client streaming · 0 Ieșire");
+    Console.WriteLine("1 Unary · 2 Server streaming · 3 Client streaming · 4 Benchmark · 0 Ieșire");
     Console.Write("> ");
     var choice = Console.ReadLine();
     try
@@ -27,6 +27,7 @@ while (true)
             case "1": await Unary(); break;
             case "2": await ServerStreaming(); break;
             case "3": await ClientStreaming(); break;
+            case "4": await CatalogExperiment.Run(Address, channel); break;
             case "0": return;
         }
     }

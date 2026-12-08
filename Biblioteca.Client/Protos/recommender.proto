@@ -44,3 +44,12 @@ message RateSummary {
   int32 rejected = 2;
   double average = 3;
 }
+
+// Proiect individual: aceleasi randuri CSV pentru toate protocoalele.
+service CatalogBenchmark {
+  rpc GetBooks (VolumeRequest) returns (CatalogBatch);
+  rpc StreamBooks (VolumeRequest) returns (stream CatalogRow);
+}
+message VolumeRequest { int32 volume = 1; }
+message CatalogRow { repeated string fields = 1; }
+message CatalogBatch { repeated CatalogRow books = 1; }

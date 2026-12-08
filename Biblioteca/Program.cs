@@ -41,6 +41,8 @@ builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
 
+builder.Services.AddSingleton<CatalogData>();
+
 var app = builder.Build();
 
 app.MapMcp("/mcp");
@@ -48,6 +50,10 @@ app.MapMcp("/mcp");
 app.MapGrpcService<RecommenderGrpcService>();
 
 app.MapLibraryApi();
+app.MapGrpcService<CatalogBenchmarkService>();
+app.MapGet("/api/v2/benchmark/books", (int volume, CatalogData data) =>
+    CatalogData.Valid(volume) ? Results.Ok(new { books = data.Take(volume) })
+                              : Results.BadRequest("Volum invalid"));
 
 app.MapPost("/api/v2/books/{id:int}/pitch", async (int id, LibraryContext db, IChatClient ai) =>
 {
