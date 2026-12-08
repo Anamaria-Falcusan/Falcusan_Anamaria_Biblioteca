@@ -1,105 +1,53 @@
-﻿@model Biblioteca.Models.Author
+@model Biblioteca.Models.AuthorDetailsViewModel
 
 @{
     ViewData["Title"] = "Detalii autor";
-
-    var averagePrice =
-        (decimal)(ViewData["AveragePrice"] ?? 0m);
-
-    var totalOrders =
-        (int)(ViewData["TotalOrders"] ?? 0);
 }
 
 <h1>Detalii autor</h1>
 
-<h3>@Model.FullName</h3>
+<div>
+    <h4>@Model.FullName</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Prenume</dt>
+        <dd class="col-sm-9">@Model.FirstName</dd>
 
-<hr />
+        <dt class="col-sm-3">Nume</dt>
+        <dd class="col-sm-9">@Model.LastName</dd>
 
-<dl class="row">
+        <dt class="col-sm-3">Total comenzi</dt>
+        <dd class="col-sm-9">@Model.TotalOrders</dd>
 
-    <dt class="col-sm-3">Prenume</dt>
-    <dd class="col-sm-9">@Model.FirstName</dd>
+        <dt class="col-sm-3">Cea mai comandată carte</dt>
+        <dd class="col-sm-9">@Model.MostOrderedBook</dd>
+    </dl>
+</div>
 
-    <dt class="col-sm-3">Nume</dt>
-    <dd class="col-sm-9">@Model.LastName</dd>
-
-    <dt class="col-sm-3">Nume complet</dt>
-    <dd class="col-sm-9">@Model.FullName</dd>
-
-    <dt class="col-sm-3">Număr de cărți</dt>
-    <dd class="col-sm-9">@Model.Books.Count</dd>
-
-    <dt class="col-sm-3">Total comenzi</dt>
-    <dd class="col-sm-9">@totalOrders</dd>
-
-    <dt class="col-sm-3">Prețul mediu al cărților</dt>
-    <dd class="col-sm-9">
-        @averagePrice.ToString("0.00") lei
-    </dd>
-
-</dl>
-
-<h3>Cărțile autorului</h3>
-
-@if (Model.Books.Any())
-{
-    <table class="table table-striped">
-
-        <thead>
+<h5>Cărțile autorului</h5>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Titlu</th>
+            <th>Gen</th>
+            <th>Preț</th>
+            <th>Număr comenzi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model.Books)
+        {
             <tr>
-                <th>Titlu</th>
-                <th>Gen</th>
-                <th>Preț</th>
-                <th>Comenzi</th>
-                <th>Acțiuni</th>
+                <td>@b.Title</td>
+                <td>@b.Genre</td>
+                <td>@b.Price.ToString("0.00")</td>
+                <td>@b.OrdersCount</td>
             </tr>
-        </thead>
+        }
+    </tbody>
+</table>
 
-        <tbody>
-
-            @foreach (var book in Model.Books
-                    .OrderBy(b => b.Title))
-            {
-                <tr>
-
-                    <td>@book.Title</td>
-
-                    <td>@(book.Genre?.Name ?? "-")</td>
-
-                    <td>
-                        @book.Price.ToString("0.00") lei
-                    </td>
-
-                    <td>@book.Orders.Count</td>
-
-                    <td>
-                        <a asp-controller="Books"
-                           asp-action="Details"
-                           asp-route-id="@book.ID">
-                            Detalii carte
-                        </a>
-                    </td>
-
-                </tr>
-            }
-
-        </tbody>
-
-    </table>
-}
-else
-{
-    <p>Acest autor nu are cărți în catalog.</p>
-}
-
-<a asp-action="Edit"
-   asp-route-id="@Model.ID"
-   class="btn btn-primary">
-    Editare autor
-</a>
-
-<a asp-action="Index"
-   class="btn btn-secondary">
-    Înapoi la autori
-</a>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.ID">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

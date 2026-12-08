@@ -1,4 +1,4 @@
-﻿@model Biblioteca.Models.Genre
+@model Biblioteca.Models.Genre
 
 @{
     ViewData["Title"] = "Details";
@@ -15,6 +15,13 @@
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Name)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Books)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Books)
         </dd>
     </dl>
 </div>

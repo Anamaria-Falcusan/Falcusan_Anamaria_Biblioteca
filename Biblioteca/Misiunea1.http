@@ -1,5 +1,4 @@
-@host = https://localhost:7022
-@bookId = 41
+@host = https://localhost:7018
 
 ### 1. 
 GET {{host}}/api/v2/books
@@ -29,16 +28,16 @@ Content-Type: application/json
 { "title": "Carte de test", "price": 25 }
 
 ### 8. (înlocuiți 41 cu ID-ul vostru de la cererea 6)
-PATCH {{host}}/api/v2/books/{{bookId}}
+PATCH {{host}}/api/v2/books/41
 Content-Type: application/json
 
 { "price": 30 }
 
 ### 9. (înlocuiți 41 cu ID-ul vostru de la cererea 6)
-DELETE {{host}}/api/v2/books/{{bookId}}
+DELETE {{host}}/api/v2/books/41
 
 ### 10. Trimiteți EXACT aceeași cerere încă o dată
-DELETE {{host}}/api/v2/books/{{bookId}}
+DELETE {{host}}/api/v2/books/41
 
 ### 11. 
 POST {{host}}/api/v2/books
@@ -46,35 +45,34 @@ Content-Type: application/json
 
 { "title": "", "price": -5 }
 
-
-
-
-### Controller SF
+### Misiunea 2a - Cererea 2 (Controller)
 GET {{host}}/api/books?genre=SF
 
-### Controller cartea 3
+### Misiunea 2a - Cererea 4 (Controller)
 GET {{host}}/api/books/3
 
-### 12. Doar prețul este greșit
+### 12. Doar pretul este gresit
 POST {{host}}/api/v2/books
 Content-Type: application/json
 
 { "title": "Carte corectă", "price": -5 }
 
-### 13. Preț greșit la modificare
+### 13. Pret gresit la modificare
 PATCH {{host}}/api/v2/books/3
 Content-Type: application/json
 
 { "price": 0 }
-
-### Experimentul 1
+### Misiunea 3 - Pitch
 POST {{host}}/api/v2/books/3/pitch
 
-### Experimentul 2
-POST {{host}}/api/v2/books/37/pitch
+### Misiunea 3 - Ask
+GET {{host}}/api/v2/ask?q=Ce%20cărți%20de%20Liviu%20Rebreanu%20aveți%20în%20bibliotecă%20și%20sunt%20disponibile?
 
-### Experimentul 3
-GET {{host}}/api/v2/ask?q=Ce%20c%C4%83r%C8%9Bi%20de%20Liviu%20Rebreanu%20ave%C8%9Bi%20%C3%AEn%20bibliotec%C4%83%20%C8%99i%20sunt%20disponibile%3F
+### Misiunea 3 - Î5
+GET {{host}}/api/v2/readers/5/recommendations
 
-### Experimentul 4
-POST {{host}}/api/v2/books/3/pitch
+###
+GET {{host}}/api/v2/readers/5/recommendations?top=3
+
+###
+GET {{host}}/api/v2/readers/999/recommendations

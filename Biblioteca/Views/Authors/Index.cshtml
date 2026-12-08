@@ -1,42 +1,53 @@
-﻿@model IEnumerable<Biblioteca.Models.Author>
+@model IEnumerable<Biblioteca.Models.Author>
 
 @{
-    ViewData["Title"] = "Autori";
+    ViewData["Title"] = "Index";
 }
 
-<h1>Autori</h1>
+<h1>Index</h1>
 
 <p>
-    <a asp-action="Create" class="btn btn-primary">
-        Adaugă autor
-    </a>
+    <a asp-action="Create">Create New</a>
 </p>
-
-<table class="table table-striped">
+<table class="table">
     <thead>
         <tr>
-            <th>Prenume</th>
-            <th>Nume</th>
-            <th>Nume complet</th>
-            <th>Acțiuni</th>
+            <th>
+                @Html.DisplayNameFor(model => model.FirstName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LastName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FullName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Books)
+            </th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@Html.DisplayFor(m => item.FirstName)</td>
-                <td>@Html.DisplayFor(m => item.LastName)</td>
-                <td>@Html.DisplayFor(m => item.FullName)</td>
-                <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@item.ID">Editare</a> |
-                    <a asp-action="Details"
-                       asp-route-id="@item.ID">Detalii</a> |
-                    <a asp-action="Delete"
-                       asp-route-id="@item.ID">Ștergere</a>
-                </td>
-            </tr>
-        }
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.FirstName)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.LastName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FullName)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Books)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.ID">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.ID">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.ID">Delete</a>
+            </td>
+        </tr>
+}
     </tbody>
 </table>

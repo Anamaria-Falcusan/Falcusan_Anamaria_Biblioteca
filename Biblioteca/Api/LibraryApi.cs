@@ -1,8 +1,8 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Data;
 using Biblioteca.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace Biblioteca.Api;
 
@@ -12,6 +12,7 @@ public record NewBookDto(
     [Range(1.0, 10000.0)] decimal Price,
     int? AuthorID,
     int? GenreID);
+
 public record PriceDto([Range(1.0, 10000.0)] decimal Price);
 
 public static class LibraryApi
@@ -20,7 +21,8 @@ public static class LibraryApi
     {
         var books = app.MapGroup("/api/v2/books").WithTags("Books · Minimal API");
 
-        books.MapGet("/", async (string? genre, int? page, BibliotecaContext db) =>
+        // Lista cartilor
+        books.MapGet("/", async (string? genre, int? page, LibraryContext db) =>
         {
             const int pageSize = 5;
             var p = Math.Max(page ?? 1, 1);
@@ -35,8 +37,9 @@ public static class LibraryApi
             return Results.Ok(list);
         });
 
+        // Detaliile unei cărți
        
-        books.MapGet("/{id:int}", async Task<Results<Ok<BookDto>, NotFound>> (int id, BibliotecaContext db) =>
+        books.MapGet("/{id:int}", async Task<Results<Ok<BookDto>, NotFound>> (int id, LibraryContext db) =>
         {
             var dto = await db.Book.Where(b => b.ID == id)
                 .Select(b => new BookDto(b.ID, b.Title,
@@ -46,30 +49,29 @@ public static class LibraryApi
             return dto is null ? TypedResults.NotFound() : TypedResults.Ok(dto);
         });
 
-        books.MapPost("/", async (NewBookDto input, BibliotecaContext db) =>
+        // Adaugă o carte 
+        books.MapPost("/", async (NewBookDto input, LibraryContext db) =>
         {
-            var errors = Validate(input);
-            if (errors.Count > 0) return Results.ValidationProblem(errors);
             var book = new Book { Title = input.Title, Price = input.Price,
                                   AuthorID = input.AuthorID, GenreID = input.GenreID };
             db.Book.Add(book);
             await db.SaveChangesAsync();
             return Results.Created($"/api/v2/books/{book.ID}",
                 new BookDto(book.ID, book.Title, null, null, book.Price));
-        }).ProducesValidationProblem();
+        });
 
-        books.MapPatch("/{id:int}", async (int id, PriceDto input, BibliotecaContext db) =>
+        // Modifică prețul
+        books.MapPatch("/{id:int}", async (int id, PriceDto input, LibraryContext db) =>
         {
-            var errors = Validate(input);
-            if (errors.Count > 0) return Results.ValidationProblem(errors);
             var book = await db.Book.FindAsync(id);
             if (book is null) return Results.NotFound();
             book.Price = input.Price;
             await db.SaveChangesAsync();
             return Results.NoContent();
-        }).ProducesValidationProblem();
+        });
 
-        books.MapDelete("/{id:int}", async (int id, BibliotecaContext db) =>
+        // Șterge o carte
+        books.MapDelete("/{id:int}", async (int id, LibraryContext db) =>
         {
             var book = await db.Book.FindAsync(id);
             if (book is null) return Results.NotFound();
@@ -77,14 +79,5 @@ public static class LibraryApi
             await db.SaveChangesAsync();
             return Results.NoContent();
         });
-    }
-    private static Dictionary<string, string[]> Validate(object input)
-    {
-        var results = new List<ValidationResult>();
-        Validator.TryValidateObject(input, new ValidationContext(input), results, true);
-        return results.SelectMany(r => r.MemberNames.DefaultIfEmpty(string.Empty)
-                .Select(name => new { Name = name, Message = r.ErrorMessage ?? "Invalid value" }))
-            .GroupBy(r => r.Name)
-            .ToDictionary(g => g.Key, g => g.Select(r => r.Message).ToArray());
     }
 }

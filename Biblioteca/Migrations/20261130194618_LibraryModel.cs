@@ -11,39 +11,6 @@ namespace Biblioteca.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Author",
-                table: "Book");
-
-            migrationBuilder.AlterColumn<decimal>(
-                name: "Price",
-                table: "Book",
-                type: "decimal(10,2)",
-                precision: 10,
-                scale: 2,
-                nullable: false,
-                oldClrType: typeof(decimal),
-                oldType: "decimal(18,2)");
-
-            migrationBuilder.AddColumn<int>(
-                name: "AuthorID",
-                table: "Book",
-                type: "int",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "Description",
-                table: "Book",
-                type: "nvarchar(max)",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "Year",
-                table: "Book",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
-
             migrationBuilder.CreateTable(
                 name: "Author",
                 columns: table => new
@@ -74,6 +41,19 @@ namespace Biblioteca.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Genre",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Genre", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Publisher",
                 columns: table => new
                 {
@@ -84,6 +64,58 @@ namespace Biblioteca.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Publisher", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Book",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AuthorID = table.Column<int>(type: "int", nullable: true),
+                    GenreID = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Book", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_Book_Author_AuthorID",
+                        column: x => x.AuthorID,
+                        principalTable: "Author",
+                        principalColumn: "ID");
+                    table.ForeignKey(
+                        name: "FK_Book_Genre_GenreID",
+                        column: x => x.GenreID,
+                        principalTable: "Genre",
+                        principalColumn: "ID");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "BookPublisher",
+                columns: table => new
+                {
+                    BooksID = table.Column<int>(type: "int", nullable: false),
+                    PublishersID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BookPublisher", x => new { x.BooksID, x.PublishersID });
+                    table.ForeignKey(
+                        name: "FK_BookPublisher_Book_BooksID",
+                        column: x => x.BooksID,
+                        principalTable: "Book",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_BookPublisher_Publisher_PublishersID",
+                        column: x => x.PublishersID,
+                        principalTable: "Publisher",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -113,34 +145,15 @@ namespace Biblioteca.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "BookPublisher",
-                columns: table => new
-                {
-                    BooksID = table.Column<int>(type: "int", nullable: false),
-                    PublishersID = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BookPublisher", x => new { x.BooksID, x.PublishersID });
-                    table.ForeignKey(
-                        name: "FK_BookPublisher_Book_BooksID",
-                        column: x => x.BooksID,
-                        principalTable: "Book",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_BookPublisher_Publisher_PublishersID",
-                        column: x => x.PublishersID,
-                        principalTable: "Publisher",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_Book_AuthorID",
                 table: "Book",
                 column: "AuthorID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Book_GenreID",
+                table: "Book",
+                column: "GenreID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_BookPublisher_PublishersID",
@@ -156,25 +169,11 @@ namespace Biblioteca.Migrations
                 name: "IX_Order_CustomerID",
                 table: "Order",
                 column: "CustomerID");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Book_Author_AuthorID",
-                table: "Book",
-                column: "AuthorID",
-                principalTable: "Author",
-                principalColumn: "ID");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Book_Author_AuthorID",
-                table: "Book");
-
-            migrationBuilder.DropTable(
-                name: "Author");
-
             migrationBuilder.DropTable(
                 name: "BookPublisher");
 
@@ -185,40 +184,16 @@ namespace Biblioteca.Migrations
                 name: "Publisher");
 
             migrationBuilder.DropTable(
+                name: "Book");
+
+            migrationBuilder.DropTable(
                 name: "Customer");
 
-            migrationBuilder.DropIndex(
-                name: "IX_Book_AuthorID",
-                table: "Book");
+            migrationBuilder.DropTable(
+                name: "Author");
 
-            migrationBuilder.DropColumn(
-                name: "AuthorID",
-                table: "Book");
-
-            migrationBuilder.DropColumn(
-                name: "Description",
-                table: "Book");
-
-            migrationBuilder.DropColumn(
-                name: "Year",
-                table: "Book");
-
-            migrationBuilder.AlterColumn<decimal>(
-                name: "Price",
-                table: "Book",
-                type: "decimal(18,2)",
-                nullable: false,
-                oldClrType: typeof(decimal),
-                oldType: "decimal(10,2)",
-                oldPrecision: 10,
-                oldScale: 2);
-
-            migrationBuilder.AddColumn<string>(
-                name: "Author",
-                table: "Book",
-                type: "nvarchar(max)",
-                nullable: false,
-                defaultValue: "");
+            migrationBuilder.DropTable(
+                name: "Genre");
         }
     }
 }

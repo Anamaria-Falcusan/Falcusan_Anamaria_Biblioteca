@@ -1,157 +1,150 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using Biblioteca.Data;
 using Biblioteca.Models;
+using Biblioteca.Data;
 
-namespace Biblioteca.Controllers
+public class GenresController : Controller
 {
-    public class GenresController : Controller
+    private readonly LibraryContext _context;
+
+    public GenresController(LibraryContext context)
     {
-        private readonly BibliotecaContext _context;
+        _context = context;
+    }
 
-        public GenresController(BibliotecaContext context)
+    // GET: GENRES
+    public async Task<IActionResult> Index()    
+    {
+        return View(await _context.Genre.ToListAsync());
+    }
+
+    // GET: GENRES/Details/5
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null)
         {
-            _context = context;
+            return NotFound();
         }
 
-        // GET: Genres
-        public async Task<IActionResult> Index()
+        var genre = await _context.Genre
+            .FirstOrDefaultAsync(m => m.ID == id);
+        if (genre == null)
         {
-            return View(await _context.Genre.ToListAsync());
+            return NotFound();
         }
 
-        // GET: Genres/Details/5
-        public async Task<IActionResult> Details(int? id)
+        return View(genre);
+    }
+
+    // GET: GENRES/Create
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    // POST: GENRES/Create
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("ID,Name,Books")] Genre genre)
+    {
+        if (ModelState.IsValid)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var genre = await _context.Genre
-                .FirstOrDefaultAsync(m => m.ID == id);
-            if (genre == null)
-            {
-                return NotFound();
-            }
-
-            return View(genre);
-        }
-
-        // GET: Genres/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: Genres/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ID,Name")] Genre genre)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(genre);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(genre);
-        }
-
-        // GET: Genres/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var genre = await _context.Genre.FindAsync(id);
-            if (genre == null)
-            {
-                return NotFound();
-            }
-            return View(genre);
-        }
-
-        // POST: Genres/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ID,Name")] Genre genre)
-        {
-            if (id != genre.ID)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(genre);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!GenreExists(genre.ID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(genre);
-        }
-
-        // GET: Genres/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var genre = await _context.Genre
-                .FirstOrDefaultAsync(m => m.ID == id);
-            if (genre == null)
-            {
-                return NotFound();
-            }
-
-            return View(genre);
-        }
-
-        // POST: Genres/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var genre = await _context.Genre.FindAsync(id);
-            if (genre != null)
-            {
-                _context.Genre.Remove(genre);
-            }
-
+            _context.Add(genre);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        return View(genre);
+    }
 
-        private bool GenreExists(int id)
+    // GET: GENRES/Edit/5
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null)
         {
-            return _context.Genre.Any(e => e.ID == id);
+            return NotFound();
         }
+
+        var genre = await _context.Genre.FindAsync(id);
+        if (genre == null)
+        {
+            return NotFound();
+        }
+        return View(genre);
+    }
+
+    // POST: GENRES/Edit/5
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int? id, [Bind("ID,Name,Books")] Genre genre)
+    {
+        if (id != genre.ID)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                _context.Update(genre);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!GenreExists(genre.ID))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+            return RedirectToAction(nameof(Index));
+        }
+        return View(genre);
+    }
+
+    // GET: GENRES/Delete/5
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var genre = await _context.Genre
+            .FirstOrDefaultAsync(m => m.ID == id);
+        if (genre == null)
+        {
+            return NotFound();
+        }
+
+        return View(genre);
+    }
+
+    // POST: GENRES/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int? id)
+    {
+        var genre = await _context.Genre.FindAsync(id);
+        if (genre != null)
+        {
+            _context.Genre.Remove(genre);
+        }
+
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool GenreExists(int? id)
+    {
+        return _context.Genre.Any(e => e.ID == id);
     }
 }

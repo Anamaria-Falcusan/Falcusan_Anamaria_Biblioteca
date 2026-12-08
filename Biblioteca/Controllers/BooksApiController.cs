@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Data;
 using Biblioteca.Api;
@@ -7,8 +7,9 @@ namespace Biblioteca.Controllers;
 
 [ApiController]
 [Route("api/books")]
-public class BooksApiController(BibliotecaContext db) : ControllerBase
+public class BooksApiController(LibraryContext db) : ControllerBase
 {
+    // GET /api/books?genre=SF
     [HttpGet]
     public async Task<IEnumerable<BookDto>> GetAll(string? genre) =>
         await db.Book
@@ -18,6 +19,7 @@ public class BooksApiController(BibliotecaContext db) : ControllerBase
                 b.Genre != null ? b.Genre.Name : null, b.Price))
             .ToListAsync();
 
+    // GET /api/books/3
     [HttpGet("{id:int}")]
     public async Task<ActionResult<BookDto>> Get(int id)
     {

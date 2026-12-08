@@ -1,22 +1,17 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Biblioteca.Models
+namespace Biblioteca.Models;
+
+public class BookEditViewModel
 {
-    public class BookEditViewModel
-    {
-        public int ID { get; set; }
+    public int ID { get; set; }
 
-        [Required]
-        public string Title { get; set; } = "";
+    [Required, StringLength(200)]
+    public string Title { get; set; } = "";
 
-        public int Year { get; set; }
+    [Range(1.0, 10000.0)]
+    public decimal Price { get; set; }
 
-        public decimal Price { get; set; }
-
-        public string? Description { get; set; }
-
-        public int? AuthorID { get; set; }
-
-        public int? GenreID { get; set; }
-    }
+    public int? AuthorID { get; set; }
+    public int? GenreID { get; set; }
 }
