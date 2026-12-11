@@ -1,107 +1,114 @@
 
 # RAPORT – Proiect individual
 
-**Student:** Fălcușan Anamaria  
-**Aplicație:** Biblioteca  
+**Student:** Fălcușan Anamaria
+**Aplicație:** Biblioteca
 **Întrebarea aleasă:** Nr. 5
 
 ## 1. Întrebarea de cercetare
 
 La ce volum devine gRPC mai rapid decât REST + JSON?
 
-Scopul experimentului este identificarea volumului de date
-de la care utilizarea gRPC oferă performanțe mai bune
-decât REST + JSON, analizând timpul de răspuns și
-dimensiunea datelor serializate.
-
-## 2. Configurațiile comparate
+## 2. Configurațiile și metodologia
 
 - C1 – REST + JSON
 - C2 – gRPC Unary
 - C3 – gRPC Server Streaming
 
-Pentru realizarea experimentului am utilizat fișierul
-carti_10000.csv, care conține 10.000 de cărți generate
-sintetic, deoarece setul de date original nu a fost
-disponibil.
+Am utilizat fișierul carti_10000.csv pus la dispoziție
+de cadrul didactic, care conține 10.000 de cărți.
 
-Volumele analizate sunt:
-- 10 cărți
-- 100 de cărți
-- 1.000 de cărți
-- 10.000 de cărți
+Volumele testate sunt 10, 100, 1000 și 10000 de cărți.
 
-Toate cele trei configurații utilizează același set de date.
+Toate configurațiile utilizează aceleași date.
+Pentru fiecare configurație se efectuează o rulare
+de încălzire și cinci măsurători.
 
-Pentru fiecare configurație se efectuează o rulare de
-încălzire și cinci măsurători, calculându-se mediana
-timpilor de execuție.
-
-Metricile analizate sunt:
-- Timpul de răspuns, exprimat în milisecunde.
-- Dimensiunea payload-ului serializat, exprimată în octeți,
-  fără overhead-ul protocoalelor de transport.
+Se calculează mediana timpilor de răspuns în milisecunde
+și dimensiunea payload-ului serializat în octeți,
+fără overhead-ul protocoalelor de transport.
 
 ## 3. Rezultatele experimentului
 
-| Volum | Configurație | Mediana (ms) | Octeți payload |
+| Volum | Configurație | Mediana ms | Octeți payload |
 |---:|---|---:|---:|
-| 10 | C1 – REST + JSON | - | - |
-| 10 | C2 – gRPC Unary | - | - |
-| 10 | C3 – gRPC Streaming | - | - |
-| 100 | C1 – REST + JSON | - | - |
-| 100 | C2 – gRPC Unary | - | - |
-| 100 | C3 – gRPC Streaming | - | - |
-| 1000 | C1 – REST + JSON | - | - |
-| 1000 | C2 – gRPC Unary | - | - |
-| 1000 | C3 – gRPC Streaming | - | - |
-| 10000 | C1 – REST + JSON | - | - |
-| 10000 | C2 – gRPC Unary | - | - |
-| 10000 | C3 – gRPC Streaming | - | - |
+| 10 | C1 REST JSON | 5.237 | 1498 |
+| 10 | C2 gRPC Unary | 6.692 | 1312 |
+| 10 | C3 gRPC Streaming | 3.549 | 1287 |
+| 100 | C1 REST JSON | 5.497 | 15067 |
+| 100 | C2 gRPC Unary | 4.477 | 13311 |
+| 100 | C3 gRPC Streaming | 5.913 | 13056 |
+| 1000 | C1 REST JSON | 18.559 | 151589 |
+| 1000 | C2 gRPC Unary | 19.506 | 134198 |
+| 1000 | C3 gRPC Streaming | 27.023 | 131578 |
+| 10000 | C1 REST JSON | 143.966 | 1533369 |
+| 10000 | C2 gRPC Unary | 116.940 | 1360283 |
+| 10000 | C3 gRPC Streaming | 187.459 | 1333358 |
 
 ## 4. Interpretarea rezultatelor
 
-Pentru volume mici:
-[DE COMPLETAT]
+Pentru 10 cărți, gRPC Streaming este configurația
+cea mai rapidă, cu un timp median de 3.549 ms.
 
-Pentru volume medii:
-[DE COMPLETAT]
+Pentru 100 de cărți, gRPC Unary este configurația
+cea mai rapidă, cu un timp median de 4.477 ms.
 
-Pentru volume mari:
-[DE COMPLETAT]
+Pentru 1000 de cărți, REST + JSON obține cel mai
+bun rezultat, cu un timp median de 18.559 ms.
 
-Volumul de la care gRPC devine mai rapid decât REST:
-[DE COMPLETAT]
+Pentru 10000 de cărți, gRPC Unary este configurația
+cea mai rapidă, cu un timp median de 116.940 ms,
+comparativ cu 143.966 ms pentru REST + JSON.
+
+La volumul maxim testat, gRPC Unary reduce timpul
+de răspuns cu aproximativ 18.77% și dimensiunea
+payload-ului cu aproximativ 11.29% față de REST.
+
+gRPC Streaming produce cel mai mic payload pentru
+toate volumele, dar nu este întotdeauna cel mai rapid.
 
 ## 5. Concluzie
 
-Configurația aleasă: [DE COMPLETAT]
+Configurația aleasă: C2 – gRPC Unary.
 
-Motivul alegerii: [DE COMPLETAT]
+gRPC Unary depășește REST pentru prima dată la
+100 de cărți dintre volumele testate, dar avantajul
+nu se menține la 1000 de cărți.
+
+La 10000 de cărți, gRPC Unary oferă cel mai bun
+timp de răspuns și un payload mai mic decât REST.
+
+Prin urmare, pentru transferul integral al unui
+volum mare de cărți, aleg configurația gRPC Unary.
+
+Rezultatele depind de mediul de execuție și nu
+demonstrează existența unui prag universal de volum.
 
 ## 6. Implementarea în aplicație
 
-În cadrul proiectului Biblioteca.Client a fost adăugată
+În proiectul Biblioteca.Client a fost adăugată
 opțiunea 4 – Benchmark.
 
-Această funcționalitate permite utilizatorului să selecteze
-un volum de cărți sau să testeze toate volumele disponibile.
+Utilizatorul poate selecta un volum individual
+sau poate testa toate volumele introducând 0.
 
-Aplicația execută automat cele trei configurații și
-afișează rezultatele într-un tabel comparativ.
+Aplicația afișează automat timpul median și
+dimensiunea payload-ului pentru fiecare configurație.
 
 Componentele implementate sunt:
 
 - Endpoint REST: /api/v2/benchmark/books
 - Serviciul gRPC: CatalogBenchmark
-- Metoda gRPC Unary: GetBooks
-- Metoda gRPC Server Streaming: StreamBooks
+- Metoda Unary: GetBooks
+- Metoda Server Streaming: StreamBooks
 
-Fișierele adăugate:
+Fișiere adăugate:
+
 - CatalogBenchmarkService.cs
 - CatalogExperiment.cs
 
-Fișierele modificate:
+Fișiere modificate:
+
 - Biblioteca/Program.cs
 - Biblioteca/Protos/recommender.proto
 - Biblioteca.Client/Program.cs
@@ -111,14 +118,10 @@ Fișierele modificate:
 
 Instrument utilizat: ChatGPT.
 
-Etapele în care a fost utilizat:
+Acesta a fost utilizat ca instrument de asistență pentru
+adaptarea codului, rezolvarea problemelor tehnice
+și structurarea raportului.
 
-- Analiza cerințelor proiectului.
-- Adaptarea și integrarea codului existent.
-- Generarea setului de date sintetic.
-- Implementarea celor trei configurații.
-- Automatizarea măsurătorilor de performanță.
-- Structurarea raportului.
-
-Rezultatele experimentale sunt obținute prin rularea
-aplicației în mediul local.
+Rezultatele experimentale au fost obținute prin
+rularea aplicației în mediul local, utilizând
+setul de date furnizat.

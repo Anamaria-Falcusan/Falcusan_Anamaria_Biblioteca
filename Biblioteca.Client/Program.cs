@@ -7,7 +7,7 @@ using Grpc.Net.Client;
 
 // Adresa HTTPS a aplicatiei Biblioteca (Properties/launchSettings.json, profilul https).
 // gRPC are nevoie de HTTP/2: folositi adresa https, nu pe cea http.
-const string Address = "https://localhost:7022";
+const string Address = "https://localhost:7018";
 const int ReaderId = 5;         // cititorul folosit la unary și server streaming
 const int TestReaderId = 900;   // cititor de test pentru client streaming (nu strică datele cititorului 5)
 
